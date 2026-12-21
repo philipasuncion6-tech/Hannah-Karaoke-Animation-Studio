@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "image/*", "text/*", "application/octet-stream"});
+                // Keep the picker unrestricted so providers that label .lrc as a custom MIME type can show it.
                 try { startActivityForResult(i, PICK_FILE); }
                 catch (Exception e) { uploadCallback.onReceiveValue(null); uploadCallback = null; return false; }
                 return true;
