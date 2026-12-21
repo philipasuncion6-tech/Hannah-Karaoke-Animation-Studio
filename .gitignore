@@ -1,0 +1,13 @@
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.zip
+*.jks
+*.keystore
+*.bak
+*.before-*
+*.pre-fix
+backup-before-*/
+.DS_Store

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hannah Karaoke Animation Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Hannah Karaoke Studio</h1>
+<p>Photo • Music • Lyrics • Sparkles • Butterflies • Snow</p>
+</header>
+<main>
+<section class="controls">
+<label class="pick">Choose Photo<input id="photo" type="file" accept="image/*"></label>
+<label class="pick">Choose Music<input id="music" type="file" accept="audio/*"></label>
+<label class="pick">Choose LRC Lyrics<input id="lyricsFile" type="file" accept=".lrc,text/plain"></label>
+<input id="caption" placeholder="Type your message for Hannah">
+<div class="checks">
+<label><input id="sparkles" type="checkbox" checked> Falling sparkles</label>
+<label><input id="butterflies" type="checkbox" checked> Flying butterflies</label>
+<label><input id="snow" type="checkbox" checked> Falling snowflakes</label>
+</div>
+<div class="buttons">
+<button id="play">Play Music</button>
+<button id="pause">Pause</button>
+<button id="export">Export Video</button>
+</div>
+<p id="status">Choose a photo and music to begin.</p>
+</section>
+<section class="stage"><canvas id="scene" width="720" height="1280"></canvas></section>
+<audio id="audio" controls></audio>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
