@@ -6,7 +6,7 @@ on:
       source:
         description: "MP4 path inside the repository"
         required: true
-        default: "input/1000010346.mp4"
+        default: "input/CABANTING_Royal_Gold_Fireworks.mp4"
   push:
     paths:
       - "input/*.mp4"
@@ -54,7 +54,7 @@ jobs:
           mkdir -p output
           ffmpeg -hide_banner -y \
             -i "${{ steps.source.outputs.path }}" \
-            -framerate 60 -start_number 0 -i work/fireworks/fx_%04d.png \
+            -framerate 30 -start_number 0 -i work/fireworks/fx_%04d.png \
             -i work/title.png \
             -filter_complex "[0:v]fps=30[base];[base][1:v]overlay=0:0:format=auto[fx];[fx][2:v]overlay=0:0:format=auto,format=yuv420p[v]" \
             -map "[v]" -map 0:a? \
