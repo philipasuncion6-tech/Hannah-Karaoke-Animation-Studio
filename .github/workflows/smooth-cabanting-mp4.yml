@@ -1,0 +1,57 @@
+name: Smooth CABANTING MP4
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "MP4 path inside the repository (for example input/1000010346.mp4)"
+        required: true
+        default: "input/1000010346.mp4"
+  push:
+    paths:
+      - "input/*.mp4"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Select source video
+        id: source
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            SRC="${{ inputs.source }}"
+          else
+            SRC="$(find input -maxdepth 1 -type f -iname '*.mp4' | sort | tail -n 1)"
+          fi
+          test -n "$SRC" && test -f "$SRC" || { echo "Source MP4 not found: $SRC"; exit 1; }
+          echo "path=$SRC" >> "$GITHUB_OUTPUT"
+
+      - name: Render smoother 60 fps MP4
+        run: |
+          mkdir -p output
+          ffmpeg -y -i "${{ steps.source.outputs.path }}" \
+            -map 0:v:0 -map 0:a? \
+            -vf "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuv420p" \
+            -c:v libx264 -preset medium -crf 18 -r 60 \
+            -c:a aac -b:a 192k -movflags +faststart \
+            output/CABANTING_Royal_Gold_SMOOTH.mp4
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: CABANTING-Royal-Gold-SMOOTH-MP4
+          path: output/CABANTING_Royal_Gold_SMOOTH.mp4
+          if-no-files-found: error
+          retention-days: 7
