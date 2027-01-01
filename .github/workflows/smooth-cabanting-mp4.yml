@@ -48,7 +48,7 @@ jobs:
           test -s work/fireworks/fx_0000.png
           test -s work/fireworks/fx_0935.png
 
-      - name: Render smooth 60 fps CABANTING video
+      - name: Render smooth, phone-friendly 30 fps CABANTING video
         shell: bash
         run: |
           mkdir -p output
@@ -56,10 +56,10 @@ jobs:
             -i "${{ steps.source.outputs.path }}" \
             -framerate 60 -start_number 0 -i work/fireworks/fx_%04d.png \
             -i work/title.png \
-            -filter_complex "[0:v]minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=umh:vsbmc=1:scd=fdiff:sc_threshold=10[base];[base][1:v]overlay=0:0:format=auto[fx];[fx][2:v]overlay=0:0:format=auto,format=yuv420p[v]" \
+            -filter_complex "[0:v]fps=30[base];[base][1:v]overlay=0:0:format=auto[fx];[fx][2:v]overlay=0:0:format=auto,format=yuv420p[v]" \
             -map "[v]" -map 0:a? \
-            -c:v libx264 -preset medium -crf 18 -r 60 -fps_mode cfr \
-            -c:a aac -b:a 192k -movflags +faststart \
+            -c:v libx264 -preset veryfast -tune fastdecode -profile:v main -level 3.1 -crf 20 -r 30 -fps_mode cfr \
+            -c:a aac -b:a 160k -movflags +faststart \
             output/CABANTING_Royal_Gold_FIREWORKS.mp4
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of json output/CABANTING_Royal_Gold_FIREWORKS.mp4
 
