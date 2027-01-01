@@ -1,0 +1,72 @@
+name: CABANTING Royal Gold Fireworks Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "MP4 path inside the repository"
+        required: true
+        default: "input/1000010346.mp4"
+  push:
+    paths:
+      - "input/*.mp4"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil fonts-freefont-ttf
+          ffmpeg -version | head -n 2
+
+      - name: Select source video
+        id: source
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            SRC="${{ inputs.source }}"
+          else
+            SRC="$(find input -maxdepth 1 -type f -iname '*.mp4' | sort | tail -n 1)"
+          fi
+          test -n "$SRC" && test -f "$SRC" || { echo "Source MP4 not found: $SRC"; exit 1; }
+          echo "path=$SRC" >> "$GITHUB_OUTPUT"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of json "$SRC"
+
+      - name: Generate continuous colorful fireworks and title overlay
+        run: |
+          python3 scripts/cabanting_overlay.py
+          test -s work/title.png
+          test -s work/fireworks/fx_0000.png
+          test -s work/fireworks/fx_0935.png
+
+      - name: Render smooth, phone-friendly 30 fps CABANTING video
+        shell: bash
+        run: |
+          mkdir -p output
+          ffmpeg -hide_banner -y \
+            -i "${{ steps.source.outputs.path }}" \
+            -framerate 60 -start_number 0 -i work/fireworks/fx_%04d.png \
+            -i work/title.png \
+            -filter_complex "[0:v]fps=30[base];[base][1:v]overlay=0:0:format=auto[fx];[fx][2:v]overlay=0:0:format=auto,format=yuv420p[v]" \
+            -map "[v]" -map 0:a? \
+            -c:v libx264 -preset veryfast -tune fastdecode -profile:v main -level 3.1 -crf 20 -r 30 -fps_mode cfr \
+            -c:a aac -b:a 160k -movflags +faststart \
+            output/CABANTING_Royal_Gold_FIREWORKS.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of json output/CABANTING_Royal_Gold_FIREWORKS.mp4
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: CABANTING-Royal-Gold-FIREWORKS-MP4
+          path: output/CABANTING_Royal_Gold_FIREWORKS.mp4
+          if-no-files-found: error
+          retention-days: 7
