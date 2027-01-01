@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Create a transparent 60-fps fireworks and title overlay for CABANTING."""
+"""Create a transparent 30-fps fireworks and title overlay for CABANTING."""
 import math, os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-W, H, FPS, DURATION = 720, 1280, 60, 15.6
+W, H, FPS, DURATION = 720, 1280, 30, 15.6
 OUT = "work/fireworks"
 os.makedirs(OUT, exist_ok=True)
 random.seed(20270101)
