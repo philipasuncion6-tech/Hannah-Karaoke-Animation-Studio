@@ -10,6 +10,7 @@ on:
   push:
     paths:
       - "input/*.mp4"
+      - "scripts/cabanting_overlay.py"
 
 permissions:
   contents: read
