@@ -42,8 +42,8 @@ for frame in range(round(DURATION*FPS)):
             alpha=int(255*fade*max(0,1-age/life))
             if alpha <= 0: continue
             d.ellipse((px-r,py-r,px+r,py+r),fill=(*c,alpha))
-            if frame % 3 == 0:
-                gd.ellipse((px-5,py-5,px+5,py+5),fill=(*c,int(alpha*.32)))
+            # Draw the glow on every frame; skipping frames makes bursts flicker.
+            gd.ellipse((px-5,py-5,px+5,py+5),fill=(*c,int(alpha*.32)))
         # bright central flash at the instant of each burst
         if age < .11:
             a=int(190*(1-age/.11))
