@@ -3,7 +3,7 @@
 import math, os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-W, H, FPS, DURATION = 720, 1280, 30, 15.6
+W, H, FPS, DURATION = 720, 1280, 30, 15.6  # Match the final 30 fps MP4 exactly
 OUT = "work/fireworks"
 os.makedirs(OUT, exist_ok=True)
 random.seed(20270101)
